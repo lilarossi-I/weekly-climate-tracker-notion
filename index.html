@@ -1,248 +1,253 @@
 
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoramento Climático</title>
+<style>
+:root{--accent:#f4c3d9;--title:#233b5c;--label:#718096;--bg:#fff;--line:#dfe6ef;--blue:#687cf4;--panel:#f6f9fc}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#243247;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.builder{max-width:850px;margin:auto;padding:30px 28px 38px;border:1px solid #ead7e2;border-radius:24px}
+.hero{text-align:center;margin:8px 0 48px}
+.hero h1{font-size:clamp(25px,4vw,38px);margin:0 0 10px;color:var(--title)}
+.hero p{margin:0;color:var(--label);font-size:17px}
+.section{font-size:13px;letter-spacing:.08em;font-weight:750;color:var(--label);margin:0 0 22px}
+.field{margin-bottom:28px}
+.field>label,.field-label{display:block;font-size:16px;font-weight:550;margin-bottom:10px}
+input[type=text]{width:100%;height:55px;border:2px solid var(--line);border-radius:13px;padding:0 19px;font-size:17px}
+.choices,.display{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{border:2px solid var(--line);background:#fff;border-radius:13px;min-height:57px;font:inherit;cursor:pointer;color:inherit}
+.choice.active{border-color:var(--blue);background:#f8faff}
+.style-choice{min-height:108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--label)}
+.style-choice .samples{display:flex;align-items:center;justify-content:center;gap:10px;min-height:38px}
+.style-choice .samples span{font-size:27px}
+.style-choice .samples img{width:38px;height:38px;object-fit:contain;display:block}
+.style-name{font-size:14px}
+.toggle{min-height:64px;border:2px solid var(--line);border-radius:12px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.switch{appearance:none;width:50px;height:27px;border-radius:30px;background:#cbd5e1;position:relative;cursor:pointer;flex:none}
+.switch:before{content:"";position:absolute;left:4px;top:4px;width:19px;height:19px;border-radius:50%;background:white;transition:.15s}
+.switch:checked{background:var(--blue)}
+.switch:checked:before{left:27px}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+.color-row{min-height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}
+.color-row:last-child{border:0}
+.color-control{display:flex;align-items:center;gap:12px}
+.hex{font:12px ui-monospace,monospace;color:var(--label);letter-spacing:.08em}
+input[type=color]{width:48px;height:46px;border:2px solid var(--line);border-radius:12px;padding:5px;background:#f4f6f8;cursor:pointer}
+.preview{background:var(--panel);border-radius:20px;padding:26px 20px 28px;margin-top:34px}
+.preview-head{text-align:center;font-weight:700;letter-spacing:.08em;font-size:14px;margin-bottom:25px}
+.stage{background:#fff;border:2px dashed #cbd5e1;border-radius:14px;min-height:185px;display:flex;align-items:center;justify-content:center;padding:24px 10px}
+.tracker{width:100%;max-width:620px;padding:18px 10px;border-radius:14px;text-align:center}
+.tracker.border{border:1px solid var(--accent)}
+.tracker h2{font-size:18px;margin:0 0 18px;font-weight:650}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,1.7vw,14px)}
+.day{border:0;background:transparent;padding:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.day-label{font-size:12px;font-weight:600}
+.circle{width:clamp(40px,7vw,60px);aspect-ratio:1;border:2px solid var(--accent);border-radius:50%;display:grid;place-items:center;font-size:clamp(23px,4vw,31px);line-height:1;background:#fff;overflow:hidden}
+.circle img{width:88%;height:88%;object-fit:contain;display:block}
+.day.empty .circle{border-style:dashed;background:transparent}
+.tracker.compact{padding:8px 4px}
+.tracker.compact h2{margin-bottom:10px}
+.tracker.compact .day{gap:4px}
+.tracker.compact .circle{width:clamp(34px,5vw,47px);font-size:24px}
+.note{text-align:center;color:var(--label);font-size:12px;font-style:italic;margin:16px 0 0}
+.picker{display:none;margin-top:16px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.picker.open{display:block}
+.picker-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.picker p{text-align:center;color:var(--label);font-size:13px;margin:0;flex:1}
+.close-picker{border:0;background:#edf1f7;color:#34445c;border-radius:9px;padding:7px 11px;font:inherit;cursor:pointer}
+.picker-hint{text-align:center;color:var(--label);font-size:12px;margin:12px 0 0}
+.emojis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.emoji{border:1px solid var(--line);border-radius:50%;aspect-ratio:1;background:white;font-size:25px;cursor:pointer;display:grid;place-items:center;padding:5px;min-width:0}
+.emoji img{width:100%;height:100%;object-fit:contain;display:block}
+.emoji{padding:4px}
+.emoji:hover,.emoji:focus-visible{border-color:var(--blue);background:#f8faff;outline:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.primary,.secondary{border:0;border-radius:11px;padding:13px 18px;font:inherit;font-weight:650;cursor:pointer}
+.primary{background:var(--blue);color:white}
+.secondary{background:#edf1f7;color:#34445c}
+.result{display:none;margin-top:16px;padding:15px;background:#f6f9fc;border-radius:12px;overflow-wrap:anywhere;font-size:13px}
+.result.show{display:block}
+.result code{display:block;margin:8px 0}
+.code-export{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.code-export textarea{display:block;width:100%;margin:9px 0;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#34445c;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical;overflow-wrap:anywhere}
+.help{font-size:12px;color:var(--label)}
+.clear-tracker{display:none;margin:14px auto 0;border:1px solid var(--accent);background:transparent;color:var(--label);border-radius:9px;padding:7px 13px;font:inherit;font-size:12px;cursor:pointer}
+.embed-mode .builder{border:0;border-radius:0;padding:8px;max-width:680px}
+.embed-mode .hero,.embed-mode .controls,.embed-mode .preview-head,.embed-mode .note,.embed-mode .actions,.embed-mode .result{display:none!important}
+.embed-mode .preview{background:transparent;padding:0;margin:0}
+.embed-mode .stage{border:0;padding:0;min-height:0}
+.embed-mode .tracker{padding:14px 8px}
+.embed-mode .clear-tracker{display:block}
+@media(max-width:560px){
+.builder{padding:22px 15px}
+.display{grid-template-columns:1fr}
+.emojis{grid-template-columns:repeat(5,1fr)}
+.hero{margin-bottom:35px}
+.preview{padding:20px 9px}
+.day-label{font-size:10px}
+}
+</style>
+</head>
+<body>
+<main class="builder" id="app">
+<header class="hero">
+<h1>🌤️ Monitoramento Climático</h1>
+<p>Personalize seu rastreador climático semanal para o Notion.</p>
+</header>
+
+<div class="controls">
+<p class="section">CONFIGURAÇÕES</p>
+<div class="field">
+<label for="trackerTitle">Título do rastreador</label>
+<input id="trackerTitle" type="text" value="Clima semanal" maxlength="40">
+</div>
+<div class="field">
+<span class="field-label">A semana começa em</span>
+<div class="choices">
+<button class="choice active" data-week="sunday" type="button">Domingo</button>
+<button class="choice" data-week="monday" type="button">Segunda-feira</button>
+</div>
+</div>
+<div class="field">
+<span class="field-label">Estilo de clima</span>
+<div class="choices">
+<button class="choice style-choice active" data-style="emoji" type="button">
+<span class="samples"><span>☀️</span><span>🌤️</span><span>🌧️</span></span>
+<span class="style-name">Emoji</span>
+</button>
+<button class="choice style-choice" data-style="cute" type="button">
+<span class="samples" id="cuteSamples"></span>
+<span class="style-name">Tempo fofo</span>
+</button>
+</div>
+</div>
+<div class="field">
+<span class="field-label">Opções de exibição</span>
+<div class="display">
+<label class="toggle">Mostrar título <input class="switch" id="showTitle" type="checkbox" checked></label>
+<label class="toggle">Mostrar dias da semana <input class="switch" id="showLabels" type="checkbox" checked></label>
+<label class="toggle">Mostrar borda <input class="switch" id="showBorder" type="checkbox"></label>
+<label class="toggle">Modo compacto <input class="switch" id="compact" type="checkbox"></label>
+</div>
+</div>
+<hr>
+<p class="section">ESTILO</p>
+<label class="color-row"><span>Cor de destaque</span><span class="color-control"><span class="hex" id="accentHex">#F4C3D9</span><input id="accent" type="color" value="#f4c3d9"></span></label>
+<label class="color-row"><span>Cor do título</span><span class="color-control"><span class="hex" id="titleHex">#233B5C</span><input id="title" type="color" value="#233b5c"></span></label>
+<label class="color-row"><span>Cor dos dias</span><span class="color-control"><span class="hex" id="labelHex">#718096</span><input id="label" type="color" value="#718096"></span></label>
+<label class="color-row"><span>Cor de fundo</span><span class="color-control"><span class="hex" id="bgHex">#FFFFFF</span><input id="bg" type="color" value="#ffffff"></span></label>
+</div>
+
+<section class="preview">
+<div class="preview-head">PRÉ-VISUALIZAÇÃO</div>
+<div class="stage">
+<div class="tracker" id="tracker">
+<h2 id="heading">Clima semanal</h2>
+<div class="week" id="week"></div>
+</div>
+</div>
+<p class="note">Clique em um dia para escolher o ícone do clima.</p>
+<div class="picker" id="picker">
+<div class="picker-top"><p id="prompt">Escolha o clima para este dia</p><button class="close-picker" id="closePicker" type="button">Fechar ✕</button></div>
+<div class="emojis" id="emojis"></div>
+<p class="picker-hint">Escolha um ícone acima. Você pode fechar este painel quando quiser.</p>
+<button class="clear-tracker" id="clearTracker" type="button">Limpar rastreador ↺</button>
+</div>
+</section>
+
+<div class="actions">
+<button class="primary" id="generate" type="button">Gerar link do widget para o Notion</button>
+<button class="secondary" id="reset" type="button">Redefinir configurações</button>
+</div>
+<div class="result" id="result">
+<strong>Link do widget para o Notion:</strong>
+<code id="url"></code>
+<button class="secondary" id="copy" type="button">Copiar link</button>
+
+<div class="code-export">
+<strong>Código HTML para incorporar em um site:</strong>
+<textarea id="embedCode" rows="4" readonly spellcheck="false" aria-label="Código HTML de incorporação"></textarea>
+<button class="secondary" id="copyCode" type="button">Copiar código HTML</button>
+<p class="help">No Notion, cole o link acima em um bloco /embed. O código HTML é para plataformas que aceitam incorporar iframes.</p>
+</div>
+<p class="help">Publique este arquivo atualizado no GitHub Pages primeiro.</p>
+</div>
+</main>
+
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-
-const WEATHER=[
-["sun","☀️"],["partly","🌤️"],["partly2","⛅"],
-["cloud","🌥️"],["showers","🌦️"],["rain","🌧️"],
-["storm","⛈️"],["lightning","🌩️"],["snow","🌨️"],
-["fog","🌫️"],["rainbow","🌈"],["snowflake","❄️"],
-["hot","🔥"],["drop","💧"],["wind","🍃"]
-];
-
-const DAYS={
-sunday:["SUN","MON","TUE","WED","THU","FRI","SAT"],
-monday:["MON","TUE","WED","THU","FRI","SAT","SUN"]
-};
-
-const defaults={
-title:"Weekly Climate",
-week:"sunday",
-weatherStyle:"emoji",
-showTitle:true,
-showLabels:true,
-showBorder:false,
-compact:false,
-accent:"#f4c3d9",
-titleColor:"#37352f",
-label:"#718096",
-bg:"#ffffff"
-};
-
-let s={...defaults};
-let chosen=null;
-let climates={};
-
+const WEATHER=[["sun","☀️"],["partly","🌤️"],["partly2","⛅"],["cloud","🌥️"],["rain","🌧️"],["windyCloud","💨"],["storm","⛈️"],["snow","🌨️"],["fog","🌫️"],["rainbow","🌈"],["windySnow","❄️"],["hot","🔥"],["drop","💧"],["wind","🍃"]];
+const DAYS={sunday:["SUN","MON","TUE","WED","THU","FRI","SAT"],monday:["MON","TUE","WED","THU","FRI","SAT","SUN"]};
+const defaults={title:"Clima semanal",week:"sunday",weatherStyle:"emoji",showTitle:true,showLabels:true,showBorder:false,compact:false,accent:"#f4c3d9",titleColor:"#233b5c",label:"#718096",bg:"#ffffff"};
+let s={...defaults},chosen=null,climates={};
 const params=new URLSearchParams(location.search);
 const embed=params.get("embed")==="1";
 
-/* SVG DRAWINGS */
-
-const face=`
-<circle cx="27" cy="33" r="2.5" fill="#253247"/>
-<circle cx="39" cy="33" r="2.5" fill="#253247"/>
-<path d="M28 40 Q33 45 38 40" fill="none"
-stroke="#253247" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="23" cy="39" r="3" fill="#f5a6bb"/>
-<circle cx="43" cy="39" r="3" fill="#f5a6bb"/>
-`;
-
-const sun=`
-<g stroke="#ffbf40" stroke-width="3.5" stroke-linecap="round">
-<path d="M33 5V12 M33 52V59 M5 32H12 M54 32H61
-M13 12L19 18 M47 46L53 52 M53 12L47 18 M19 46L13 52"/>
-</g>
-<circle cx="33" cy="32" r="17" fill="#ffc94f"/>
-${face}
-`;
-
-const cloud=`
-<path d="M14 47C5 47 5 34 14 30C14 19 27 14 35 22
-C44 15 57 23 54 34C63 42 54 49 46 49H16Z"
-fill="#bdcafa"/>
-${face}
-`;
-
-const grayCloud=`
-<path d="M14 47C5 47 5 34 14 30C14 19 27 14 35 22
-C44 15 57 23 54 34C63 42 54 49 46 49H16Z"
-fill="#dedee5"/>
-${face}
-`;
-
-const rain=`
-<path d="M14 40C5 40 5 29 14 26C14 16 27 13 35 21
-C44 14 57 22 54 33C62 40 54 45 46 45H16Z"
-fill="#a6cde8"/>
-${face}
-<g fill="#69b5f4">
-<path d="M17 48Q12 57 17 58Q22 57 17 48"/>
-<path d="M33 49Q28 59 33 60Q38 59 33 49"/>
-<path d="M48 48Q43 57 48 58Q53 57 48 48"/>
-</g>
-`;
-
-const storm=`
-<path d="M14 40C5 40 5 29 14 26C14 16 27 13 35 21
-C44 14 57 22 54 33C62 40 54 45 46 45H16Z"
-fill="#8975d6"/>
-<g stroke="#253247" stroke-width="2.5" stroke-linecap="round">
-<path d="M23 27L28 33 M28 27L23 33 M39 27L44 33 M44 27L39 33"/>
-<path d="M29 39Q33 42 37 39"/>
-</g>
-<path d="M35 38L26 52H34L30 62L45 43H37L41 38Z"
-fill="#ffca42"/>
-`;
-
-const snow=`
-<path d="M14 40C5 40 5 29 14 26C14 16 27 13 35 21
-C44 14 57 22 54 33C62 40 54 45 46 45H16Z"
-fill="#b5d9f4"/>
-${face}
-<g stroke="#68b6f4" stroke-width="2.5" stroke-linecap="round">
-<path d="M19 49V59 M14 52L24 56 M24 52L14 56
-M47 49V59 M42 52L52 56 M52 52L42 56"/>
-</g>
-`;
-
-const fog=`
-${grayCloud}
-<g stroke="#d5d8e5" stroke-width="4" stroke-linecap="round">
-<path d="M9 53H56 M16 60H48"/>
-</g>
-`;
-
-const rainbow=`
-<path d="M8 49A25 25 0 0 1 58 49"
-fill="none" stroke="#ff6969" stroke-width="5"/>
-<path d="M14 49A19 19 0 0 1 52 49"
-fill="none" stroke="#ffb94f" stroke-width="5"/>
-<path d="M20 49A13 13 0 0 1 46 49"
-fill="none" stroke="#73c88b" stroke-width="5"/>
-<path d="M26 49A7 7 0 0 1 40 49"
-fill="none" stroke="#79b9ef" stroke-width="5"/>
-<path d="M5 50Q5 41 16 44Q21 39 27 50Z M39 50Q46 39 54 44Q62 43 61 50Z"
-fill="#e5e6ed"/>
-`;
-
-const hot=`
-<path d="M33 7C24 21 14 33 16 44C17 55 25 61 34 61
-C44 61 52 54 51 43C50 32 41 18 33 7Z" fill="#ff704f"/>
-<path d="M33 35Q22 49 32 56Q43 58 43 47Q42 40 33 35Z"
-fill="#ffbd50"/>
-${face}
-`;
-
-const drop=`
-<path d="M33 6C27 19 15 33 16 44C17 55 24 61 33 61
-C43 61 51 54 50 43C50 32 39 17 33 6Z"
-fill="#70b7f6"/>
-${face}
-`;
-
-const wind=`
-<path d="M16 45C7 30 20 14 48 14C49 38 36 55 16 45Z"
-fill="#4bbf82"/>
-<path d="M17 46L42 23" stroke="#268b60" stroke-width="2.5"/>
-<path d="M47 19C49 9 57 8 60 10C59 19 54 25 47 19Z"
-fill="#79d39b"/>
-`;
-
-const ART={
-sun:sun,
-partly:cloud+`<circle cx="47" cy="16" r="11" fill="#ffc94f"/>`,
-partly2:cloud+`<circle cx="49" cy="15" r="11" fill="#ffc94f"/>`,
-cloud:grayCloud,
-showers:rain,
-rain:rain,
-storm:storm,
-lightning:storm,
-snow:snow,
-fog:fog,
-rainbow:rainbow,
-snowflake:snow,
-hot:hot,
-drop:drop,
-wind:wind
+const PNG_ICONS={
+"sun":"climate_weather_icons/01_sun.png",
+"partly":"climate_weather_icons/02_partly_sunny.png",
+"partly2":"climate_weather_icons/03_sun_behind_cloud.png",
+"cloud":"climate_weather_icons/04_cloudy.png",
+"showers":"climate_weather_icons/05_rain.png",
+"windy":"climate_weather_icons/06_windy_cloud.png",
+"storm":"climate_weather_icons/07_thunderstorm.png",
+"snow":"climate_weather_icons/08_snow.png",
+"fog":"climate_weather_icons/09_fog.png",
+"rainbow":"climate_weather_icons/10_rainbow.png",
+"windysnow":"climate_weather_icons/11_windy_snow.png",
+"hot":"climate_weather_icons/12_fire.png",
+"drop":"climate_weather_icons/13_water_drop.png",
+"wind":"climate_weather_icons/14_windy_leaf.png"
+};
+const PNG_FOR_ID={
+"sun":"sun","partly":"partly","partly2":"partly2","cloud":"cloud",
+"rain":"showers","windyCloud":"windy","storm":"storm","snow":"snow",
+"fog":"fog","rainbow":"rainbow","windySnow":"windysnow",
+"hot":"hot","drop":"drop","wind":"wind"
 };
 
-function svg(id){
-return `<svg xmlns="http://www.w3.org/2000/svg"
-viewBox="0 0 64 64" aria-hidden="true">${ART[id]||cloud}</svg>`;
+function iconImg(id,className=""){
+const key=PNG_FOR_ID[id]||"cloud";
+return `<img class="${className}" src="${PNG_ICONS[key]}" alt="" draggable="false" loading="eager">`;
 }
-
-/* READ URL */
 
 function read(){
 if(params.has("title"))s.title=params.get("title");
-
-if(params.has("weekStart"))
-s.week=params.get("weekStart")==="monday"?"monday":"sunday";
-
-if(params.has("weatherStyle"))
-s.weatherStyle=params.get("weatherStyle")==="cute"?"cute":"emoji";
-
+if(params.has("weekStart"))s.week=params.get("weekStart")==="monday"?"monday":"sunday";
+if(params.has("weatherStyle"))s.weatherStyle=params.get("weatherStyle")==="cute"?"cute":"emoji";
 ["showTitle","showLabels","showBorder","compact"].forEach(k=>{
 if(params.has(k))s[k]=params.get(k)==="true";
 });
-
-[["accent","accent"],["titleColor","titleColor"],
-["label","label"],["bg","bg"]].forEach(([p,k])=>{
+[["accent","accent"],["titleColor","titleColor"],["label","label"],["bg","bg"]].forEach(([p,k])=>{
 if(params.has(p))s[k]="#"+params.get(p).replace("#","");
 });
-
 for(let i=0;i<7;i++){
-const value=params.get("day"+i);
-if(value&&ART[value])climates[i]=value;
+const v=params.get("day"+i);
+if(WEATHER.some(w=>w[0]===v))climates[i]=v;
 }
 }
-
-/* SETTINGS */
 
 function sync(){
 $("trackerTitle").value=s.title;
-
-["showTitle","showLabels","showBorder","compact"].forEach(k=>{
-$(k).checked=s[k];
-});
-
-[["accent","accent"],["title","titleColor"],
-["label","label"],["bg","bg"]].forEach(([id,k])=>{
-$(id).value=s[k];
-});
-
-document.querySelectorAll("[data-week]").forEach(b=>{
-b.classList.toggle("active",b.dataset.week===s.week);
-});
-
-document.querySelectorAll("[data-style]").forEach(b=>{
-b.classList.toggle("active",b.dataset.style===s.weatherStyle);
-});
+["showTitle","showLabels","showBorder","compact"].forEach(k=>$(k).checked=s[k]);
+[["accent","accent"],["title","titleColor"],["label","label"],["bg","bg"]].forEach(([id,k])=>$(id).value=s[k]);
+document.querySelectorAll("[data-week]").forEach(b=>b.classList.toggle("active",b.dataset.week===s.week));
+document.querySelectorAll("[data-style]").forEach(b=>b.classList.toggle("active",b.dataset.style===s.weatherStyle));
 }
-
-/* STYLE PREVIEW */
-
-$("cuteSamples").innerHTML=
-svg("sun")+svg("rain")+svg("rainbow");
-
-/* WEATHER PICKER */
 
 function renderPicker(){
 $("emojis").innerHTML="";
-
 WEATHER.forEach(([id,emoji])=>{
 const b=document.createElement("button");
 b.className="emoji";
 b.type="button";
 b.title=id;
-
-if(s.weatherStyle==="cute"){
-b.innerHTML=svg(id);
-}else{
-b.textContent=emoji;
-}
-
+b.setAttribute("aria-label",id);
+b.innerHTML=s.weatherStyle==="cute"?iconImg(id):emoji;
 b.addEventListener("click",()=>{
 if(chosen===null)return;
 climates[chosen]=id;
@@ -250,96 +255,71 @@ chosen=null;
 $("picker").classList.remove("open");
 render();
 });
-
 $("emojis").appendChild(b);
 });
 }
-
-/* TRACKER */
 
 function render(){
 document.documentElement.style.setProperty("--accent",s.accent);
 document.documentElement.style.setProperty("--title",s.titleColor);
 document.documentElement.style.setProperty("--label",s.label);
 document.documentElement.style.setProperty("--bg",s.bg);
-
 $("heading").textContent=s.title;
 $("heading").style.display=s.showTitle?"":"none";
 $("heading").style.color=s.titleColor;
-
 $("tracker").style.background=s.bg;
 $("tracker").classList.toggle("border",s.showBorder);
 $("tracker").classList.toggle("compact",s.compact);
-
 $("week").innerHTML="";
-
 DAYS[s.week].forEach((day,i)=>{
 const b=document.createElement("button");
 b.className="day"+(climates[i]?"":" empty");
 b.type="button";
-
 const l=document.createElement("span");
 l.className="day-label";
 l.textContent=day;
 l.style.color=s.label;
 l.style.display=s.showLabels?"":"none";
-
 const c=document.createElement("span");
 c.className="circle";
 c.style.borderColor=s.accent;
-
 if(climates[i]){
-const weather=WEATHER.find(w=>w[0]===climates[i]);
-
-if(weather){
-if(s.weatherStyle==="cute"){
-c.innerHTML=svg(weather[0]);
-}else{
-c.textContent=weather[1];
+const item=WEATHER.find(w=>w[0]===climates[i]);
+if(item)c.innerHTML=s.weatherStyle==="cute"?iconImg(item[0]):item[1];
 }
-}
-}
-
 b.append(l,c);
-
 b.addEventListener("click",()=>{
 chosen=i;
 $("prompt").textContent="Escolha o clima para "+day;
 renderPicker();
 $("picker").classList.add("open");
 });
-
 $("week").appendChild(b);
 });
-
 ["accent","title","label","bg"].forEach(id=>{
 $(id+"Hex").textContent=$(id).value.toUpperCase();
 });
 }
 
-/* EVENT LISTENERS */
+$("cuteSamples").innerHTML=["sun","rain","windyCloud"].map(id=>iconImg(id)).join("");
 
 $("trackerTitle").addEventListener("input",e=>{
 s.title=e.target.value;
 render();
 });
 
-document.querySelectorAll("[data-week]").forEach(b=>{
-b.addEventListener("click",()=>{
+document.querySelectorAll("[data-week]").forEach(b=>b.addEventListener("click",()=>{
 s.week=b.dataset.week;
 sync();
 render();
-});
-});
+}));
 
-document.querySelectorAll("[data-style]").forEach(b=>{
-b.addEventListener("click",()=>{
+document.querySelectorAll("[data-style]").forEach(b=>b.addEventListener("click",()=>{
 s.weatherStyle=b.dataset.style;
 sync();
 renderPicker();
 render();
-});
-});
+}));
 
 ["showTitle","showLabels","showBorder","compact"].forEach(k=>{
 $(k).addEventListener("change",e=>{
@@ -348,8 +328,7 @@ render();
 });
 });
 
-[["accent","accent"],["title","titleColor"],
-["label","label"],["bg","bg"]].forEach(([id,k])=>{
+[["accent","accent"],["title","titleColor"],["label","label"],["bg","bg"]].forEach(([id,k])=>{
 $(id).addEventListener("input",e=>{
 s[k]=e.target.value;
 render();
@@ -394,35 +373,39 @@ titleColor:s.titleColor.slice(1),
 label:s.label.slice(1),
 bg:s.bg.slice(1)
 });
-
-Object.entries(climates).forEach(([i,value])=>{
-q.set("day"+i,value);
-});
-
-$("url").textContent=location.origin+location.pathname+"?"+q;
+Object.entries(climates).forEach(([i,v])=>q.set("day"+i,v));
+const widgetUrl=location.origin+location.pathname+"?"+q.toString();
+$("url").textContent=widgetUrl;
+$("embedCode").value='<iframe src="'+widgetUrl+'" width="100%" height="320" style="border:0;overflow:hidden;" loading="lazy"></iframe>';
 $("result").classList.add("show");
 });
 
 $("copy").addEventListener("click",async()=>{
 try{
 await navigator.clipboard.writeText($("url").textContent);
-$("copy").textContent="Copied!";
+$("copy").textContent="Copiado!";
 }catch(e){
 $("copy").textContent="Selecione e copie o link";
 }
 });
 
-/* INITIALIZATION */
+$("copyCode").addEventListener("click",async()=>{
+try{
+await navigator.clipboard.writeText($("embedCode").value);
+$("copyCode").textContent="Código copiado!";
+}catch(e){
+$("embedCode").focus();
+$("embedCode").select();
+$("copyCode").textContent="Use Ctrl+C para copiar";
+}
+});
 
 read();
 sync();
 renderPicker();
-
-if(embed){
-document.body.classList.add("embed-mode");
-}
-
+if(embed)document.body.classList.add("embed-mode");
 render();
-
 })();
 </script>
+</body>
+</html>
