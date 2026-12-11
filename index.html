@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -62,33 +63,13 @@ input[type=color]{width:48px;height:46px;border:2px solid var(--line);border-rad
 .result.show{display:block}
 .result code{display:block;margin:8px 0}
 .help{font-size:12px;color:#718096}
-
-.clear-tracker{
-display:none;
-margin:14px auto 0;
-border:1px solid var(--accent);
-background:transparent;
-color:#718096;
-border-radius:9px;
-padding:7px 13px;
-font:inherit;
-font-size:12px;
-cursor:pointer;
-}
-.clear-tracker:hover{background:#f6f9fc}
-
+.clear-tracker{display:none;margin:14px auto 0;border:1px solid var(--accent);background:transparent;color:#718096;border-radius:9px;padding:7px 13px;font:inherit;font-size:12px;cursor:pointer}
 .embed-mode .builder{border:0;border-radius:0;padding:8px;max-width:680px}
-.embed-mode .hero,
-.embed-mode .controls,
-.embed-mode .preview-head,
-.embed-mode .note,
-.embed-mode .actions,
-.embed-mode .result{display:none!important}
+.embed-mode .hero,.embed-mode .controls,.embed-mode .preview-head,.embed-mode .note,.embed-mode .actions,.embed-mode .result{display:none!important}
 .embed-mode .preview{background:transparent;padding:0;margin:0}
 .embed-mode .stage{border:0;padding:0;min-height:0}
 .embed-mode .tracker{padding:14px 8px}
 .embed-mode .clear-tracker{display:block}
-
 @media(max-width:560px){
 .builder{padding:22px 15px}
 .display{grid-template-columns:1fr}
@@ -99,7 +80,6 @@ cursor:pointer;
 }
 </style>
 </head>
-
 <body>
 <main class="builder" id="app">
 
@@ -179,7 +159,6 @@ cursor:pointer;
 <div class="tracker" id="tracker">
 <h2 id="heading">Weekly Climate</h2>
 <div class="week" id="week"></div>
-<button class="clear-tracker" id="clearTracker" type="button">Clear tracker ↺</button>
 </div>
 </div>
 
@@ -188,10 +167,16 @@ cursor:pointer;
 <div class="picker" id="picker">
 <div class="picker-top">
 <p id="prompt">Escolha o clima para o dia</p>
-<button class="close-picker" id="closePicker" type="button">Fechar ✕</button>
+<button class="close-picker" id="closePicker" type="button" aria-label="Fechar seletor">Fechar ✕</button>
 </div>
+
 <div class="emojis" id="emojis"></div>
-<p class="picker-hint">Selecione um dia acima para trocar o clima.</p>
+
+<p class="picker-hint">Selecione um dia acima para trocar o clima. Você pode fechar este painel quando quiser.</p>
+
+<button class="clear-tracker" id="clearTracker" type="button">
+Clear tracker ↺
+</button>
 </div>
 </section>
 
@@ -204,7 +189,7 @@ cursor:pointer;
 <strong>Seu link para incorporar no Notion:</strong>
 <code id="url"></code>
 <button class="secondary" id="copy">Copy link</button>
-<p class="help">Copie o link e cole em um bloco /embed no Notion.</p>
+<p class="help">Copie o link e cole em um bloco /embed no Notion. Publique este arquivo atualizado no GitHub Pages primeiro.</p>
 </div>
 
 </main>
@@ -418,3 +403,4 @@ render();
 </script>
 </body>
 </html>
+
