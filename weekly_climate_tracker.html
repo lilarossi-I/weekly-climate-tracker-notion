@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Climate Tracker</title>
+<style>
+  :root {
+    --accent: #f4c3d9;
+    --title: #37352f;
+    --label: #718096;
+    --background: #ffffff;
+    --circle-border: #f4c3d9;
+    --soft-border: #e3eaf2;
+    --shadow: 0 12px 34px rgba(55, 53, 47, .13);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: transparent; }
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--title);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 18px 10px;
+  }
+  .tracker { width: min(100%, 650px); }
+  .heading {
+    margin: 0 0 16px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--title);
+    letter-spacing: .01em;
+  }
+  .week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(5px, 2vw, 16px);
+    align-items: start;
+  }
+  .day {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .day-label {
+    color: var(--label);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .035em;
+  }
+  .weather-circle {
+    width: clamp(48px, 8vw, 62px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid var(--circle-border);
+    background: #fff;
+    display: grid;
+    place-items: center;
+    font-size: clamp(25px, 4.5vw, 32px);
+    line-height: 1;
+    transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .day:hover .weather-circle { transform: translateY(-2px); }
+  .day:focus-visible { outline: 2px solid var(--label); outline-offset: 5px; border-radius: 12px; }
+  .day.selected .weather-circle {
+    background: #fff9fc;
+    box-shadow: 0 0 0 4px rgba(244, 195, 217, .24);
+  }
+  .day.empty .weather-circle {
+    border-style: dashed;
+    background: transparent;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(35, 35, 35, .34);
+  }
+  .overlay.open { display: flex; }
+  .picker {
+    width: min(100%, 500px);
+    max-height: min(82vh, 650px);
+    overflow: hidden;
+    background: var(--background);
+    border-radius: 22px;
+    border-top: 5px solid var(--accent);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+  .picker-header {
+    padding: 23px 20px 14px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--title);
+  }
+  .picker-subtitle {
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--label);
+  }
+  .emoji-grid {
+    overflow-y: auto;
+    padding: 6px 20px 22px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .emoji-option {
+    border: 2px solid var(--soft-border);
+    background: #fff;
+    border-radius: 50%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    font-size: clamp(27px, 6vw, 35px);
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+  .emoji-option:hover, .emoji-option:focus-visible {
+    border-color: var(--accent);
+    background: #fff8fb;
+    transform: scale(1.04);
+    outline: none;
+  }
+  .picker-footer {
+    border-top: 1px solid #f0edf0;
+    padding: 11px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .footer-note { color: var(--label); font-size: 11px; }
+  .clear-button, .close-button {
+    border: 1px solid var(--soft-border);
+    border-radius: 999px;
+    background: white;
+    color: var(--title);
+    padding: 8px 13px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .clear-button:hover, .close-button:hover { border-color: var(--accent); }
+  @media (max-width: 390px) {
+    body { padding: 14px 4px; }
+    .day-label { font-size: 10px; }
+    .weather-circle { width: clamp(40px, 12vw, 48px); }
+    .week { gap: 3px; }
+    .emoji-grid { gap: 7px; padding-left: 14px; padding-right: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="tracker" aria-label="Weekly Climate Tracker">
+  <h1 class="heading">Weekly Climate</h1>
+  <section class="week" id="week" aria-label="Days of the week"></section>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+  <section class="picker">
+    <header class="picker-header">
+      <div id="picker-title">Qual é o clima?</div>
+      <div class="picker-subtitle" id="picker-day"></div>
+    </header>
+    <div class="emoji-grid" id="emoji-grid" aria-label="Opções de clima"></div>
+    <footer class="picker-footer">
+      <span class="footer-note">Escolha um emoji para este dia</span>
+      <div style="display:flex; gap:8px">
+        <button class="clear-button" id="clear-day" type="button">Limpar</button>
+        <button class="close-button" id="close-picker" type="button">Fechar</button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<script>
+(() => {
+  const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+  const CLIMATES = ["☀️", "🌤️", "⛅", "🌥️", "🌦️", "🌧️", "⛈️", "🌩️", "🌨️", "🌫️", "🌈", "❄️", "🔥", "💧", "🍃"];
+  const STORAGE_KEY = "weekly-climate-tracker-v1";
+  const weekEl = document.getElementById("week");
+  const overlay = document.getElementById("overlay");
+  const grid = document.getElementById("emoji-grid");
+  const dayLabel = document.getElementById("picker-day");
+  let selectedDay = null;
+  let values = {};
+
+  try {
+    values = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+  } catch (_) {
+    values = {};
+  }
+
+  function renderWeek() {
+    weekEl.innerHTML = "";
+    DAYS.forEach((day, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "day" + (values[index] ? " selected" : " empty");
+      button.setAttribute("aria-label", `${day}: ${values[index] || "sem clima selecionado"}`);
+      button.innerHTML = `<span class="day-label">${day}</span><span class="weather-circle" aria-hidden="true">${values[index] || ""}</span>`;
+      button.addEventListener("click", () => openPicker(index));
+      weekEl.appendChild(button);
+    });
+  }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(values)); } catch (_) {}
+  }
+
+  function renderOptions() {
+    grid.innerHTML = "";
+    CLIMATES.forEach((emoji, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "emoji-option";
+      button.textContent = emoji;
+      button.setAttribute("aria-label", `Opção de clima ${index + 1}: ${emoji}`);
+      button.addEventListener("click", () => {
+        values[selectedDay] = emoji;
+        save();
+        renderWeek();
+        closePicker();
+      });
+      grid.appendChild(button);
+    });
+  }
+
+  function openPicker(index) {
+    selectedDay = index;
+    dayLabel.textContent = DAYS[index];
+    overlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+    const firstOption = grid.querySelector("button");
+    if (firstOption) firstOption.focus();
+  }
+
+  function closePicker() {
+    overlay.classList.remove("open");
+    document.body.style.overflow = "";
+    selectedDay = null;
+  }
+
+  document.getElementById("close-picker").addEventListener("click", closePicker);
+  document.getElementById("clear-day").addEventListener("click", () => {
+    if (selectedDay !== null) {
+      delete values[selectedDay];
+      save();
+      renderWeek();
+      closePicker();
+    }
+  });
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closePicker();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && overlay.classList.contains("open")) closePicker();
+  });
+
+  renderOptions();
+  renderWeek();
+})();
+</script>
+</body>
+</html>
