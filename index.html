@@ -1,75 +1,261 @@
 
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Climate Tracker Widget Builder</title>
+
 <style>
-:root{--accent:#f4c3d9;--title:#37352f;--label:#718096;--bg:#fff;--line:#dfe6ef;--blue:#687cf4;--panel:#f6f9fc}
+:root{
+--accent:#f4c3d9;
+--title:#37352f;
+--label:#718096;
+--bg:#fff;
+--line:#dfe6ef;
+--blue:#687cf4;
+--panel:#f6f9fc
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:#243247;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.builder{max-width:850px;margin:auto;padding:30px 28px 38px;border:1px solid #ead7e2;border-radius:24px}
+
+body{
+margin:0;background:#fff;color:#243247;
+font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif
+}
+
+.builder{
+max-width:850px;margin:auto;padding:30px 28px 38px;
+border:1px solid #ead7e2;border-radius:24px
+}
+
 .hero{text-align:center;margin:8px 0 48px}
 .hero h1{font-size:clamp(25px,4vw,38px);margin:0 0 10px;color:#233b5c}
 .hero p{margin:0;color:#718096;font-size:17px}
-.section{font-size:13px;letter-spacing:.08em;font-weight:750;color:#718096;margin:0 0 22px}
+
+.section{
+font-size:13px;letter-spacing:.08em;font-weight:750;
+color:#718096;margin:0 0 22px
+}
+
 .field{margin-bottom:28px}
-.field>label,.field-label{display:block;font-size:16px;font-weight:550;margin-bottom:10px}
-input[type=text]{width:100%;height:55px;border:2px solid var(--line);border-radius:13px;padding:0 19px;font-size:17px}
-.choices,.display{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.choice{border:2px solid var(--line);background:#fff;border-radius:13px;min-height:57px;font:inherit;cursor:pointer}
+.field>label,.field-label{
+display:block;font-size:16px;font-weight:550;margin-bottom:10px
+}
+
+input[type=text]{
+width:100%;height:55px;border:2px solid var(--line);
+border-radius:13px;padding:0 19px;font-size:17px
+}
+
+.choices,.display{
+display:grid;grid-template-columns:1fr 1fr;gap:12px
+}
+
+.choice{
+border:2px solid var(--line);background:#fff;
+border-radius:13px;min-height:57px;font:inherit;cursor:pointer
+}
+
 .choice.active{border-color:var(--blue);background:#f8faff}
-.toggle{min-height:64px;border:2px solid var(--line);border-radius:12px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.switch{appearance:none;width:50px;height:27px;border-radius:30px;background:#cbd5e1;position:relative;cursor:pointer;flex:none}
-.switch:before{content:"";position:absolute;left:4px;top:4px;width:19px;height:19px;border-radius:50%;background:white;transition:.15s}
+
+.style-choice{
+min-height:100px;
+display:flex;flex-direction:column;
+align-items:center;justify-content:center;gap:9px;
+color:#718096;font-size:14px
+}
+
+.style-icons{
+display:flex;align-items:center;justify-content:center;gap:12px;
+font-size:27px
+}
+
+.style-icons svg{width:29px;height:29px}
+
+.toggle{
+min-height:64px;border:2px solid var(--line);
+border-radius:12px;padding:0 15px;
+display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+
+.switch{
+appearance:none;width:50px;height:27px;border-radius:30px;
+background:#cbd5e1;position:relative;cursor:pointer;flex:none
+}
+
+.switch:before{
+content:"";position:absolute;left:4px;top:4px;
+width:19px;height:19px;border-radius:50%;
+background:white;transition:.15s
+}
+
 .switch:checked{background:var(--blue)}
 .switch:checked:before{left:27px}
+
 hr{border:0;border-top:1px solid var(--line);margin:34px 0}
-.color-row{min-height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}
+
+.color-row{
+min-height:74px;display:flex;align-items:center;
+justify-content:space-between;border-bottom:1px solid var(--line);gap:12px
+}
+
 .color-row:last-child{border:0}
+
 .color-control{display:flex;align-items:center;gap:12px}
-.hex{font:12px ui-monospace,monospace;color:#718096;letter-spacing:.08em}
-input[type=color]{width:48px;height:46px;border:2px solid var(--line);border-radius:12px;padding:5px;background:#f4f6f8;cursor:pointer}
-.preview{background:var(--panel);border-radius:20px;padding:26px 20px 28px;margin-top:34px}
-.preview-head{text-align:center;font-weight:700;letter-spacing:.08em;font-size:14px;margin-bottom:25px}
-.stage{background:#fff;border:2px dashed #cbd5e1;border-radius:14px;min-height:185px;display:flex;align-items:center;justify-content:center;padding:24px 10px}
-.tracker{width:100%;max-width:620px;padding:18px 10px;border-radius:14px;text-align:center}
+
+.hex{
+font:12px ui-monospace,monospace;color:#718096;letter-spacing:.08em
+}
+
+input[type=color]{
+width:48px;height:46px;border:2px solid var(--line);
+border-radius:12px;padding:5px;background:#f4f6f8;cursor:pointer
+}
+
+.preview{
+background:var(--panel);border-radius:20px;
+padding:26px 20px 28px;margin-top:34px
+}
+
+.preview-head{
+text-align:center;font-weight:700;letter-spacing:.08em;
+font-size:14px;margin-bottom:25px
+}
+
+.stage{
+background:#fff;border:2px dashed #cbd5e1;border-radius:14px;
+min-height:185px;display:flex;align-items:center;
+justify-content:center;padding:24px 10px
+}
+
+.tracker{
+width:100%;max-width:620px;padding:18px 10px;
+border-radius:14px;text-align:center
+}
+
 .tracker.border{border:1px solid var(--accent)}
 .tracker h2{font-size:18px;margin:0 0 18px;font-weight:650}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,1.7vw,14px)}
-.day{border:0;background:transparent;padding:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+
+.week{
+display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+gap:clamp(3px,1.7vw,14px)
+}
+
+.day{
+border:0;background:transparent;padding:0;min-width:0;
+display:flex;flex-direction:column;align-items:center;
+gap:8px;cursor:pointer
+}
+
 .day-label{font-size:12px;font-weight:600}
-.circle{width:clamp(40px,7vw,60px);aspect-ratio:1;border:2px solid var(--accent);border-radius:50%;display:grid;place-items:center;font-size:clamp(23px,4vw,31px);line-height:1;background:#fff}
-.day.empty .circle{border-style:dashed;background:transparent}
+
+.circle{
+width:clamp(40px,7vw,60px);aspect-ratio:1;
+border:2px solid var(--accent);border-radius:50%;
+display:grid;place-items:center;font-size:clamp(23px,4vw,31px);
+line-height:1;background:#fff;overflow:hidden
+}
+
+.circle svg{width:82%;height:82%;display:block}
+
+.day.empty .circle{
+border-style:dashed;background:transparent
+}
+
 .tracker.compact{padding:8px 4px}
 .tracker.compact h2{margin-bottom:10px}
 .tracker.compact .day{gap:4px}
 .tracker.compact .circle{width:clamp(34px,5vw,47px);font-size:24px}
-.note{text-align:center;color:#718096;font-size:12px;font-style:italic;margin:16px 0 0}
-.picker{display:none;margin-top:16px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+
+.note{
+text-align:center;color:#718096;font-size:12px;
+font-style:italic;margin:16px 0 0
+}
+
+.picker{
+display:none;margin-top:16px;padding:16px;
+background:#fff;border:1px solid var(--line);border-radius:14px
+}
+
 .picker.open{display:block}
-.picker-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.picker p{text-align:center;color:#718096;font-size:13px;margin:0;flex:1}
-.close-picker{border:0;background:#edf1f7;color:#34445c;border-radius:9px;padding:7px 11px;font:inherit;cursor:pointer}
-.picker-hint{text-align:center;color:#718096;font-size:12px;margin:12px 0 0}
-.emojis{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
-.emoji{border:1px solid var(--line);border-radius:50%;aspect-ratio:1;background:white;font-size:25px;cursor:pointer}
+
+.picker-top{
+display:flex;align-items:center;justify-content:space-between;
+gap:12px;margin-bottom:12px
+}
+
+.picker p{
+text-align:center;color:#718096;font-size:13px;
+margin:0;flex:1
+}
+
+.close-picker{
+border:0;background:#edf1f7;color:#34445c;
+border-radius:9px;padding:7px 11px;font:inherit;cursor:pointer
+}
+
+.picker-hint{
+text-align:center;color:#718096;font-size:12px;margin:12px 0 0
+}
+
+.emojis{
+display:grid;grid-template-columns:repeat(8,1fr);gap:8px
+}
+
+.emoji{
+border:1px solid var(--line);border-radius:50%;
+aspect-ratio:1;background:white;font-size:25px;cursor:pointer;
+display:grid;place-items:center;padding:3px
+}
+
+.emoji svg{width:100%;height:100%}
+
+.emoji:hover{background:#f8faff;border-color:var(--blue)}
+
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.primary,.secondary{border:0;border-radius:11px;padding:13px 18px;font:inherit;font-weight:650;cursor:pointer}
+
+.primary,.secondary{
+border:0;border-radius:11px;padding:13px 18px;
+font:inherit;font-weight:650;cursor:pointer
+}
+
 .primary{background:var(--blue);color:white}
 .secondary{background:#edf1f7;color:#34445c}
-.result{display:none;margin-top:16px;padding:15px;background:#f6f9fc;border-radius:12px;overflow-wrap:anywhere;font-size:13px}
+
+.result{
+display:none;margin-top:16px;padding:15px;
+background:#f6f9fc;border-radius:12px;
+overflow-wrap:anywhere;font-size:13px
+}
+
 .result.show{display:block}
 .result code{display:block;margin:8px 0}
 .help{font-size:12px;color:#718096}
-.clear-tracker{display:none;margin:14px auto 0;border:1px solid var(--accent);background:transparent;color:#718096;border-radius:9px;padding:7px 13px;font:inherit;font-size:12px;cursor:pointer}
-.embed-mode .builder{border:0;border-radius:0;padding:8px;max-width:680px}
-.embed-mode .hero,.embed-mode .controls,.embed-mode .preview-head,.embed-mode .note,.embed-mode .actions,.embed-mode .result{display:none!important}
+
+.clear-tracker{
+display:none;margin:14px auto 0;border:1px solid var(--accent);
+background:transparent;color:#718096;border-radius:9px;
+padding:7px 13px;font:inherit;font-size:12px;cursor:pointer
+}
+
+.embed-mode .builder{
+border:0;border-radius:0;padding:8px;max-width:680px
+}
+
+.embed-mode .hero,
+.embed-mode .controls,
+.embed-mode .preview-head,
+.embed-mode .note,
+.embed-mode .actions,
+.embed-mode .result{display:none!important}
+
 .embed-mode .preview{background:transparent;padding:0;margin:0}
 .embed-mode .stage{border:0;padding:0;min-height:0}
 .embed-mode .tracker{padding:14px 8px}
 .embed-mode .clear-tracker{display:block}
+
 @media(max-width:560px){
 .builder{padding:22px 15px}
 .display{grid-template-columns:1fr}
@@ -80,6 +266,7 @@ input[type=color]{width:48px;height:46px;border:2px solid var(--line);border-rad
 }
 </style>
 </head>
+
 <body>
 <main class="builder" id="app">
 
@@ -89,6 +276,7 @@ input[type=color]{width:48px;height:46px;border:2px solid var(--line);border-rad
 </header>
 
 <div class="controls">
+
 <p class="section">SETTINGS</p>
 
 <div class="field">
@@ -105,19 +293,56 @@ input[type=color]{width:48px;height:46px;border:2px solid var(--line);border-rad
 </div>
 
 <div class="field">
+<span class="field-label">Weather Style</span>
+
+<div class="choices">
+
+<button class="choice style-choice active" data-style="emoji">
+<span class="style-icons">☀️ 🌤️ 🌧️</span>
+<span>Emoji</span>
+</button>
+
+<button class="choice style-choice" data-style="cute">
+<span class="style-icons" id="cuteSamples"></span>
+<span>Cute Weather</span>
+</button>
+
+</div>
+</div>
+
+<div class="field">
 <span class="field-label">Display Options</span>
 <div class="display">
-<label class="toggle">Show Title <input class="switch" id="showTitle" type="checkbox" checked></label>
-<label class="toggle">Show Day Labels <input class="switch" id="showLabels" type="checkbox" checked></label>
-<label class="toggle">Show Border <input class="switch" id="showBorder" type="checkbox"></label>
-<label class="toggle">Compact Mode <input class="switch" id="compact" type="checkbox"></label>
+
+<label class="toggle">
+Show Title
+<input class="switch" id="showTitle" type="checkbox" checked>
+</label>
+
+<label class="toggle">
+Show Day Labels
+<input class="switch" id="showLabels" type="checkbox" checked>
+</label>
+
+<label class="toggle">
+Show Border
+<input class="switch" id="showBorder" type="checkbox">
+</label>
+
+<label class="toggle">
+Compact Mode
+<input class="switch" id="compact" type="checkbox">
+</label>
+
 </div>
 </div>
 
 <hr>
+
 <p class="section">STYLE</p>
 
 <div>
+
 <label class="color-row">
 <span>Accent Color</span>
 <span class="color-control">
@@ -149,10 +374,12 @@ input[type=color]{width:48px;height:46px;border:2px solid var(--line);border-rad
 <input id="bg" type="color" value="#ffffff">
 </span>
 </label>
+
 </div>
 </div>
 
 <section class="preview">
+
 <div class="preview-head">PREVIEW</div>
 
 <div class="stage">
@@ -162,21 +389,25 @@ input[type=color]{width:48px;height:46px;border:2px solid var(--line);border-rad
 </div>
 </div>
 
-<p class="note">Clique em um dia para escolher o emoji do clima.</p>
+<p class="note">Clique em um dia para escolher o clima.</p>
 
 <div class="picker" id="picker">
+
 <div class="picker-top">
 <p id="prompt">Escolha o clima para o dia</p>
-<button class="close-picker" id="closePicker" type="button" aria-label="Fechar seletor">Fechar ✕</button>
+<button class="close-picker" id="closePicker" type="button">Fechar ✕</button>
 </div>
 
 <div class="emojis" id="emojis"></div>
 
-<p class="picker-hint">Selecione um dia acima para trocar o clima. Você pode fechar este painel quando quiser.</p>
+<p class="picker-hint">
+Selecione um ícone para registrar o clima do dia.
+</p>
 
 <button class="clear-tracker" id="clearTracker" type="button">
 Clear tracker ↺
 </button>
+
 </div>
 </section>
 
@@ -189,14 +420,33 @@ Clear tracker ↺
 <strong>Seu link para incorporar no Notion:</strong>
 <code id="url"></code>
 <button class="secondary" id="copy">Copy link</button>
-<p class="help">Copie o link e cole em um bloco /embed no Notion. Publique este arquivo atualizado no GitHub Pages primeiro.</p>
+<p class="help">
+Copie o link e cole em um bloco /embed no Notion.
+Publique este arquivo atualizado no GitHub Pages primeiro.
+</p>
 </div>
 
 </main>
 
 <script>
 (()=>{
-const EMOJIS=["☀️","🌤️","⛅","🌥️","🌦️","🌧️","⛈️","🌩️","🌨️","🌫️","🌈","❄️","🔥","💧","🍃"];
+const WEATHER=[
+{id:"sun",emoji:"☀️"},
+{id:"partly",emoji:"🌤️"},
+{id:"partly2",emoji:"⛅"},
+{id:"cloud",emoji:"🌥️"},
+{id:"showers",emoji:"🌦️"},
+{id:"rain",emoji:"🌧️"},
+{id:"storm",emoji:"⛈️"},
+{id:"lightning",emoji:"🌩️"},
+{id:"snow",emoji:"🌨️"},
+{id:"fog",emoji:"🌫️"},
+{id:"rainbow",emoji:"🌈"},
+{id:"snowflake",emoji:"❄️"},
+{id:"hot",emoji:"🔥"},
+{id:"drop",emoji:"💧"},
+{id:"wind",emoji:"🍃"}
+];
 
 const DAYS={
 sunday:["SUN","MON","TUE","WED","THU","FRI","SAT"],
@@ -208,6 +458,7 @@ const $=id=>document.getElementById(id);
 const defaults={
 title:"Weekly Climate",
 week:"sunday",
+weatherStyle:"emoji",
 showTitle:true,
 showLabels:true,
 showBorder:false,
@@ -226,8 +477,14 @@ const params=new URLSearchParams(location.search);
 const embed=params.get("embed")==="1";
 
 function read(){
+
 if(params.has("title"))s.title=params.get("title");
-if(params.has("weekStart"))s.week=params.get("weekStart")==="monday"?"monday":"sunday";
+
+if(params.has("weekStart"))
+s.week=params.get("weekStart")==="monday"?"monday":"sunday";
+
+if(params.has("weatherStyle"))
+s.weatherStyle=params.get("weatherStyle")==="cute"?"cute":"emoji";
 
 ["showTitle","showLabels","showBorder","compact"].forEach(k=>{
 if(params.has(k))s[k]=params.get(k)==="true";
@@ -236,9 +493,17 @@ if(params.has(k))s[k]=params.get(k)==="true";
 [["accent","accent"],["titleColor","titleColor"],["label","label"],["bg","bg"]].forEach(([p,k])=>{
 if(params.has(p))s[k]="#"+params.get(p).replace("#","");
 });
+
+WEATHER.forEach(w=>{
+if(params.has("day"+WEATHER.indexOf(w))){
+const value=params.get("day"+WEATHER.indexOf(w));
+if(WEATHER.some(item=>item.id===value))climates[WEATHER.indexOf(w)]=value;
+}
+});
 }
 
 function sync(){
+
 $("trackerTitle").value=s.title;
 
 ["showTitle","showLabels","showBorder","compact"].forEach(k=>{
@@ -252,9 +517,137 @@ $(id).value=s[k];
 document.querySelectorAll("[data-week]").forEach(b=>{
 b.classList.toggle("active",b.dataset.week===s.week);
 });
+
+document.querySelectorAll("[data-style]").forEach(b=>{
+b.classList.toggle("active",b.dataset.style===s.weatherStyle);
+});
+}
+
+/* Cute Weather SVG icons */
+
+function cuteIcon(id){
+
+const face=`<circle cx="27" cy="33" r="2.5" fill="#253247"/>
+<circle cx="39" cy="33" r="2.5" fill="#253247"/>
+<path d="M28 40 Q33 45 38 40" fill="none" stroke="#253247" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="23" cy="39" r="3" fill="#f5a6bb" opacity=".8"/>
+<circle cx="43" cy="39" r="3" fill="#f5a6bb" opacity=".8"/>`;
+
+const sun=`<circle cx="33" cy="32" r="15" fill="#ffc94f"/>
+<g stroke="#ffbf40" stroke-width="3.5" stroke-linecap="round">
+<path d="M33 6V12 M33 52V58 M7 32H13 M53 32H59 M15 14L20 19 M46 45L51 50 M51 14L46 19 M20 45L15 50"/>
+</g>
+${face}`;
+
+const cloud=`<path d="M14 45C6 45 5 34 13 30C14 19 27 14 35 21C44 15 56 23 54 33C62 41 54 48 47 48H16Z" fill="#b9c9f9"/>
+${face}`;
+
+const grayCloud=`<path d="M14 45C6 45 5 34 13 30C14 19 27 14 35 21C44 15 56 23 54 33C62 41 54 48 47 48H16Z" fill="#d9d9df"/>
+${face}`;
+
+const rain=`<path d="M13 39C5 39 5 29 13 26C14 16 26 13 33 20C43 14 55 21 54 31C61 38 53 43 46 43H15Z" fill="#9cc5df"/>
+${face}
+<g fill="#68b6f4">
+<path d="M18 48 Q14 57 18 58 Q23 57 18 48"/>
+<path d="M32 49 Q27 59 32 60 Q37 59 32 49"/>
+<path d="M46 48 Q42 57 46 58 Q51 57 46 48"/>
+</g>`;
+
+const lightning=`<path d="M13 39C5 39 5 29 13 26C14 16 26 13 33 20C43 14 55 21 54 31C61 38 53 43 46 43H15Z" fill="#b9a8ee"/>
+<g stroke="#253247" stroke-width="2.5" stroke-linecap="round">
+<path d="M23 29L27 33 M27 29L23 33 M39 29L43 33 M43 29L39 33"/>
+</g>
+<path d="M34 38L27 50H34L30 60L43 44H36L40 38Z" fill="#ffca42"/>`;
+
+const snow=`<path d="M13 39C5 39 5 29 13 26C14 16 26 13 33 20C43 14 55 21 54 31C61 38 53 43 46 43H15Z" fill="#a9d6f5"/>
+${face}
+<g stroke="#68b6f4" stroke-width="2.5" stroke-linecap="round">
+<path d="M19 48V57 M15 50L23 55 M23 50L15 55"/>
+<path d="M46 48V57 M42 50L50 55 M50 50L42 55"/>
+</g>`;
+
+const wind=`<path d="M14 35C20 29 26 33 24 38C22 42 17 41 17 39" fill="none" stroke="#79c4ee" stroke-width="3" stroke-linecap="round"/>
+<path d="M9 44H46C54 44 55 35 49 34C45 33 43 36 45 39" fill="none" stroke="#79c4ee" stroke-width="3" stroke-linecap="round"/>
+<path d="M12 51H36" stroke="#79c4ee" stroke-width="3" stroke-linecap="round"/>
+${cloud}`;
+
+const fog=`${grayCloud}
+<g stroke="#d5d8e5" stroke-width="4" stroke-linecap="round">
+<path d="M10 52H54 M17 59H43"/>
+</g>`;
+
+const rainbow=`<path d="M10 48 A23 23 0 0 1 56 48" fill="none" stroke="#ff6c68" stroke-width="5"/>
+<path d="M15 48 A18 18 0 0 1 51 48" fill="none" stroke="#ffb84f" stroke-width="5"/>
+<path d="M20 48 A13 13 0 0 1 46 48" fill="none" stroke="#70c98b" stroke-width="5"/>
+<path d="M25 48 A8 8 0 0 1 41 48" fill="none" stroke="#80b7f1" stroke-width="5"/>
+<path d="M5 49C4 42 12 39 17 44C20 38 28 41 28 48Z" fill="#e5e6ed"/>
+<path d="M38 48C39 41 48 39 52 44C58 39 63 44 60 49Z" fill="#e5e6ed"/>`;
+
+const drop=`<path d="M33 7C28 18 16 32 16 42C16 54 24 60 33 60C43 60 51 53 50 42C50 32 38 18 33 7Z" fill="#70b7f6"/>
+${face}`;
+
+const hot=`<path d="M33 7C23 19 13 31 15 43C16 55 25 60 34 60C44 60 52 53 51 42C50 31 41 18 33 7Z" fill="#ff704f"/>
+<path d="M33 34C27 42 25 47 29 53C33 58 41 54 42 48C43 43 37 37 33 34Z" fill="#ffb34c"/>
+${face}`;
+
+const leaf=`<path d="M15 45C9 30 19 15 47 14C49 38 36 54 15 45Z" fill="#4bbf82"/>
+<path d="M17 46L41 23" stroke="#268b60" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M47 18C49 8 57 8 59 9C59 18 54 24 47 18Z" fill="#79d39b"/>`;
+
+let art={};
+
+art.sun=sun;
+art.partly=`${cloud}<circle cx="45" cy="16" r="10" fill="#ffc94f"/>`;
+art.partly2=`${cloud}<circle cx="48" cy="17" r="10" fill="#ffc94f"/>`;
+art.cloud=grayCloud;
+art.showers=rain;
+art.rain=rain;
+art.storm=lightning;
+art.lightning=lightning;
+art.snow=snow;
+art.fog=fog;
+art.rainbow=rainbow;
+art.snowflake=snow;
+art.hot=hot;
+art.drop=drop;
+art.wind=leaf;
+
+function svg(id){
+return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">${art[id]||cloud}</svg>`;
+}
+
+function renderPicker(){
+
+$("emojis").innerHTML="";
+
+WEATHER.forEach(w=>{
+
+let b=document.createElement("button");
+b.className="emoji";
+b.type="button";
+b.title=w.id;
+
+if(s.weatherStyle==="cute"){
+b.innerHTML=svg(w.id);
+}else{
+b.textContent=w.emoji;
+}
+
+b.addEventListener("click",()=>{
+if(chosen===null)return;
+
+climates[chosen]=w.id;
+$("picker").classList.remove("open");
+render();
+});
+
+$("emojis").append(b);
+});
+
 }
 
 function render(){
+
 document.documentElement.style.setProperty("--accent",s.accent);
 document.documentElement.style.setProperty("--title",s.titleColor);
 document.documentElement.style.setProperty("--label",s.label);
@@ -271,6 +664,7 @@ $("tracker").classList.toggle("compact",s.compact);
 $("week").innerHTML="";
 
 DAYS[s.week].forEach((d,i)=>{
+
 let b=document.createElement("button");
 b.className="day"+(climates[i]?"":" empty");
 b.type="button";
@@ -283,14 +677,24 @@ l.style.display=s.showLabels?"":"none";
 
 let c=document.createElement("span");
 c.className="circle";
-c.textContent=climates[i]||"";
 c.style.borderColor=s.accent;
+
+let weather=WEATHER.find(w=>w.id===climates[i]);
+
+if(weather){
+if(s.weatherStyle==="cute"){
+c.innerHTML=svg(weather.id);
+}else{
+c.textContent=weather.emoji;
+}
+}
 
 b.append(l,c);
 
 b.addEventListener("click",()=>{
 chosen=i;
 $("prompt").textContent="Escolha o clima para "+d;
+renderPicker();
 $("picker").classList.add("open");
 });
 
@@ -300,23 +704,11 @@ $("week").append(b);
 ["accent","title","label","bg"].forEach(id=>{
 $(id+"Hex").textContent=$(id).value.toUpperCase();
 });
+
 }
 
-EMOJIS.forEach(e=>{
-let b=document.createElement("button");
-b.className="emoji";
-b.type="button";
-b.textContent=e;
-
-b.addEventListener("click",()=>{
-if(chosen===null)return;
-climates[chosen]=e;
-$("picker").classList.remove("open");
-render();
-});
-
-$("emojis").append(b);
-});
+$("cuteSamples").innerHTML=
+svg("sun")+svg("rain")+svg("rainbow");
 
 $("trackerTitle").addEventListener("input",e=>{
 s.title=e.target.value;
@@ -327,6 +719,15 @@ document.querySelectorAll("[data-week]").forEach(b=>{
 b.addEventListener("click",()=>{
 s.week=b.dataset.week;
 sync();
+render();
+});
+});
+
+document.querySelectorAll("[data-style]").forEach(b=>{
+b.addEventListener("click",()=>{
+s.weatherStyle=b.dataset.style;
+sync();
+renderPicker();
 render();
 });
 });
@@ -347,16 +748,21 @@ render();
 
 $("reset").addEventListener("click",()=>{
 s={...defaults};
+climates={};
+chosen=null;
 sync();
 render();
+$("picker").classList.remove("open");
 $("result").classList.remove("show");
 });
 
 $("generate").addEventListener("click",()=>{
+
 let q=new URLSearchParams({
 embed:"1",
 title:s.title,
 weekStart:s.week,
+weatherStyle:s.weatherStyle,
 showTitle:s.showTitle,
 showLabels:s.showLabels,
 showBorder:s.showBorder,
@@ -367,8 +773,13 @@ label:s.label.slice(1),
 bg:s.bg.slice(1)
 });
 
+Object.entries(climates).forEach(([i,value])=>{
+q.set("day"+i,value);
+});
+
 $("url").textContent=location.origin+location.pathname+"?"+q;
 $("result").classList.add("show");
+
 });
 
 $("closePicker").addEventListener("click",()=>{
@@ -393,12 +804,14 @@ $("copy").textContent="Selecione e copie o link";
 
 read();
 sync();
+renderPicker();
 
 if(embed){
 document.body.classList.add("embed-mode");
 }
 
 render();
+
 })();
 </script>
 </body>
